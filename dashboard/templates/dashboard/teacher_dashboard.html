@@ -1,0 +1,44 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Teacher Dashboard{% endblock %}
+{% block content %}
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+      <h1 class="h3 fw-bold mb-1">Welcome, {{ teacher.first_name|default:teacher.username }}</h1>
+      <div class="text-muted small">Department: <span class="fw-semibold">{{ teacher.department|default:"-" }}</span></div>
+    </div>
+    <a href="{% url 'dashboard:logout' %}" class="btn btn-outline-danger btn-sm">Logout</a>
+  </div>
+
+  <div class="card border-0 shadow-sm card-gradient">
+    <div class="card-header bg-transparent fw-semibold">Students in {{ teacher.department }}</div>
+    <ul class="list-group list-group-flush">
+      {% for s in students %}
+        <li class="list-group-item d-flex align-items-center justify-content-between">
+          <div>
+            <div class="fw-semibold">{{ s.full_name }} <span class="text-muted small">({{ s.registration_number }})</span></div>
+            <div class="text-muted small">{{ s.program }} • {{ s.department }} • Batch {{ s.batch }}</div>
+          </div>
+          <div class="text-end">
+            <div class="small text-muted">Sem {{ s.semester|default:"-" }}</div>
+            <div class="mt-1">
+              <span class="badge text-bg-secondary">Certs: {{ s.pending_certs }}</span>
+              <span class="badge text-bg-secondary">Proj: {{ s.pending_projects }}</span>
+              <span class="badge text-bg-secondary">Skills: {{ s.pending_skills }}</span>
+            </div>
+            <div class="mt-2 d-flex gap-2 justify-content-end">
+              <a class="btn btn-sm btn-outline-secondary" href="{% url 'dashboard:teacher_student_profile' s.id %}">View profile</a>
+              <a class="btn btn-sm btn-primary" href="{% url 'dashboard:teacher_student_requests' s.id %}">Review</a>
+            </div>
+          </div>
+        </li>
+      {% empty %}
+        <li class="list-group-item text-muted">No students found.</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="text-end mt-3">
+    <a class="btn btn-primary" href="{% url 'dashboard:pending_certificates' %}">Pending Items</a>
+  </div>
+{% endblock %}
+

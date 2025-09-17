@@ -1,0 +1,170 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Profile - {{ student.full_name }}{% endblock %}
+{% block content %}
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+      <h1 class="h5 fw-bold mb-1">{{ student.full_name }}</h1>
+      <div class="text-muted small">Reg: {{ student.registration_number }} • {{ student.program }} • {{ student.department }}</div>
+    </div>
+    <a class="btn btn-light btn-sm" href="{% url 'dashboard:teacher_dashboard' %}">Back</a>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-12">
+      <div class="card card-gradient border-0 shadow-sm">
+        <div class="card-header bg-transparent fw-semibold">Academic Records</div>
+        <div class="card-body">
+          <div class="table-responsive mb-3">
+            <table class="table table-sm align-middle mb-0">
+              <thead><tr><th>Sem</th><th>CGPA</th><th>Attendance</th><th>Subjects</th></tr></thead>
+              <tbody>
+                {% for ar in academic_records %}
+                <tr>
+                  <td>{{ ar.semester }}</td>
+                  <td>{{ ar.cgpa }}</td>
+                  <td>{{ ar.attendance_pct }}</td>
+                  <td class="small">
+                    {% if ar.grades and ar.grades.subjects %}
+                      <div class="table-responsive">
+                        <table class="table table-sm mb-0">
+                          <thead><tr><th>Code</th><th>Subject</th><th>Grade</th></tr></thead>
+                          <tbody>
+                            {% for row in ar.grades.subjects %}
+                              <tr>
+                                <td>{{ row.code|default:"-" }}</td>
+                                <td>{{ row.name|default:"-" }}</td>
+                                <td>{{ row.grade|default:"-" }}</td>
+                              </tr>
+                            {% endfor %}
+                          </tbody>
+                        </table>
+                      </div>
+                      {% if ar.grades.result %}
+                        <div class="text-muted">Result: {{ ar.grades.result.status|default:"-" }}{% if ar.grades.result.gpa %} • GPA: {{ ar.grades.result.gpa }}{% endif %}</div>
+                      {% endif %}
+                    {% elif ar.grades and ar.grades.items %}
+                      {% for subj, grade in ar.grades.items %}{{ subj }}: {{ grade }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                    {% else %}-{% endif %}
+                  </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="text-muted small">No records yet.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <form method="post" action="{% url 'dashboard:teacher_save_academic' student.id %}" class="row g-2 align-items-end">
+            {% csrf_token %}
+            <div class="col-6 col-md-2"><label class="form-label small">Semester</label><input type="number" min="1" name="semester" class="form-control form-control-sm" required></div>
+            <div class="col-6 col-md-2"><label class="form-label small">CGPA</label><input type="number" step="0.01" name="cgpa" class="form-control form-control-sm"></div>
+            <div class="col-6 col-md-2"><label class="form-label small">Attendance %</label><input type="number" step="0.01" name="attendance_pct" class="form-control form-control-sm"></div>
+            <div class="col-12"><hr class="my-2"></div>
+            <div class="col-12"><label class="form-label small">Subjects</label></div>
+            <div class="col-12">
+              <div id="subjectsRepeater">
+                <div class="row g-2 mb-2 subject-row">
+                  <div class="col-12 col-md-3"><input class="form-control form-control-sm" name="subject_code" placeholder="Code (e.g., CS101)"></div>
+                  <div class="col-12 col-md-6"><input class="form-control form-control-sm" name="subject_name" placeholder="Subject name"></div>
+                  <div class="col-10 col-md-2"><input class="form-control form-control-sm" name="subject_grade" placeholder="Grade (e.g., A+)"></div>
+                  <div class="col-2 col-md-1 d-grid"><button type="button" class="btn btn-sm btn-outline-danger remove-row">×</button></div>
+                </div>
+              </div>
+              <button type="button" id="addSubjectRow" class="btn btn-sm btn-outline-secondary">Add subject</button>
+            </div>
+            <div class="col-12 col-md-2"><label class="form-label small">Result GPA</label><input type="number" step="0.01" name="result_gpa" class="form-control form-control-sm"></div>
+            <div class="col-12 col-md-2"><label class="form-label small">Result Status</label><input type="text" name="result_status" placeholder="PASS/FAIL" class="form-control form-control-sm"></div>
+            <div class="col-12"><button class="btn btn-sm btn-primary">Save</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-6">
+      <div class="card card-gradient border-0 shadow-sm">
+        <div class="card-header bg-transparent fw-semibold">Certificates</div>
+        <div class="list-group list-group-flush">
+          {% for c in certificates %}
+            <div class="list-group-item d-flex align-items-center justify-content-between">
+              <div>
+                <div class="fw-semibold">{{ c.title }}</div>
+                <div class="text-muted small">{{ c.issuer }} • {{ c.issue_date }}</div>
+              </div>
+              {% if c.file %}<a class="small" href="{{ c.file.url }}" target="_blank">View</a>{% endif %}
+            </div>
+          {% empty %}<div class="p-3 text-muted">No approved certificates.</div>{% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+      <div class="card card-gradient border-0 shadow-sm">
+        <div class="card-header bg-transparent fw-semibold">Projects</div>
+        <div class="list-group list-group-flush">
+          {% for p in projects %}
+          <div class="list-group-item">
+            <div class="fw-semibold">{{ p.title }} <span class="text-muted small">({{ p.type }})</span></div>
+            <div class="text-muted small">{{ p.tech_stack }}</div>
+          </div>
+          {% empty %}<div class="p-3 text-muted">No verified projects.</div>{% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+      <div class="card card-gradient border-0 shadow-sm">
+        <div class="card-header bg-transparent fw-semibold">Internships</div>
+        <div class="list-group list-group-flush">
+          {% for it in internships %}
+          <div class="list-group-item">{{ it.company }} — {{ it.role }} ({{ it.start_date }} - {{ it.end_date }})</div>
+          {% empty %}<div class="p-3 text-muted">No verified internships.</div>{% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+      <div class="card card-gradient border-0 shadow-sm">
+        <div class="card-header bg-transparent fw-semibold">Competitions & Awards</div>
+        <div class="list-group list-group-flush">
+          {% for c in competitions %}<div class="list-group-item">{{ c.event }} — {{ c.position }}</div>{% empty %}<div class="p-3 text-muted">No verified competitions.</div>{% endfor %}
+          {% for a in awards %}<div class="list-group-item">{{ a.name }} — {{ a.level }}</div>{% empty %}{% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="card card-gradient border-0 shadow-sm">
+        <div class="card-header bg-transparent fw-semibold">Skills</div>
+        <div class="list-group list-group-flush">
+          {% for s in skills %}<div class="list-group-item">{{ s.name }} — {{ s.proficiency }}</div>{% empty %}<div class="p-3 text-muted">No verified skills.</div>{% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% block body_extra %}
+<script>
+  (function(){
+    const addBtn = document.getElementById('addSubjectRow');
+    const container = document.getElementById('subjectsRepeater');
+    function bindRemove(btn){
+      btn.addEventListener('click', function(){
+        const row = this.closest('.subject-row');
+        if(row && container.children.length > 1){ row.remove(); }
+      });
+    }
+    function addRow(){
+      const row = document.createElement('div');
+      row.className = 'row g-2 mb-2 subject-row';
+      row.innerHTML = '<div class="col-12 col-md-3"><input class="form-control form-control-sm" name="subject_code" placeholder="Code"></div>'+
+                      '<div class="col-12 col-md-6"><input class="form-control form-control-sm" name="subject_name" placeholder="Subject name"></div>'+
+                      '<div class="col-10 col-md-2"><input class="form-control form-control-sm" name="subject_grade" placeholder="Grade"></div>'+
+                      '<div class="col-2 col-md-1 d-grid"><button type="button" class="btn btn-sm btn-outline-danger remove-row">×</button></div>';
+      container.appendChild(row);
+      bindRemove(row.querySelector('.remove-row'));
+    }
+    if(addBtn){ addBtn.addEventListener('click', addRow); }
+    container.querySelectorAll('.remove-row').forEach(bindRemove);
+  })();
+</script>
+{% endblock %}
+{% endblock %}
+
+

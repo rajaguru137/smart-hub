@@ -1,0 +1,44 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Smart Hub{% endblock %}
+{% block nav %}{% endblock %}
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-6 col-lg-4">
+      <div class="card card-gradient border-0 shadow-sm">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-center mb-2">
+            <div class="fw-bold" style="font-family: 'Poppins', system-ui; font-size: 28px; letter-spacing: 0.5px;">Smart <span class="text-primary">Hub</span></div>
+          </div>
+          <h2 class="h5 fw-semibold text-center mb-1">Welcome back</h2>
+          <p class="text-center text-muted small mb-3">Sign in to your account</p>
+          {% if form.errors %}
+            <div class="alert alert-danger py-2">
+              {% for field, errors in form.errors.items %}
+                {% for error in errors %}
+                  {{ error }}
+                {% endfor %}
+              {% endfor %}
+            </div>
+          {% endif %}
+          <form method="post" action="{% url 'dashboard:login' %}">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="form-label">Username</label>
+              {{ form.username }}
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Password</label>
+              {{ form.password }}
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Login as</label>
+              {{ form.role }}
+            </div>
+            <button class="btn btn-primary w-100" type="submit">Sign in</button>
+          </form>
+          <p class="text-center text-muted small mt-3">Only admin can create user accounts.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Portfolio - Classic{% endblock %}
+{% block head_extra %}
+<style>
+  @media print { .no-print { display: none !important; } body { background: #fff !important; } }
+  .section-title { font-weight: 600; border-bottom: 1px solid #ddd; padding-bottom: .25rem; margin-top: 1rem; }
+</style>
+{% endblock %}
+{% block content %}
+  <div class="d-flex align-items-center justify-content-between no-print mb-3">
+    <div class="h5 fw-semibold mb-0">Portfolio — Classic</div>
+    <button class="btn btn-outline-secondary btn-sm" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+
+  <div class="bg-white p-4 rounded shadow-sm">
+    <div class="d-flex align-items-center gap-3">
+      <div class="rounded-circle border bg-light overflow-hidden d-flex align-items-center justify-content-center" style="width:72px;height:72px">
+        {% if student.photo %}<img src="{{ student.photo.url }}" style="width:100%;height:100%;object-fit:cover">{% else %}<span class="text-muted fs-4">{{ student.full_name|slice:":1"|upper }}</span>{% endif %}
+      </div>
+      <div>
+        <div class="h4 fw-bold mb-1">{{ student.full_name }}</div>
+        <div class="text-muted small">{{ student.program }} • {{ student.department }} • Batch {{ student.batch }}</div>
+        <div class="text-muted small">Reg: {{ student.registration_number }}{% if student.roll_no %} | Roll: {{ student.roll_no }}{% endif %}</div>
+      </div>
+    </div>
+
+    <div class="section-title">Executive Summary — {{ summary_title }}</div>
+    <div class="small text-muted">{{ summary_body }}</div>
+
+    <div class="section-title">Profile</div>
+    <div class="small text-muted">Status: {{ student.get_student_status_display }}{% if student.blood_group %} • Blood: {{ student.blood_group }}{% endif %}</div>
+
+    {% if skills %}
+    <div class="section-title">Skills</div>
+    <ul class="mb-0">
+      {% for s in skills %}<li>{{ s.name }} — {{ s.proficiency|title }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if projects %}
+    <div class="section-title">Projects</div>
+    {% for p in projects %}
+      <div class="mb-2">
+        <div class="fw-semibold">{{ p.title }} <span class="text-muted small">({{ p.type|title }})</span></div>
+        {% if p.tech_stack %}<div class="small text-muted">Tech: {{ p.tech_stack }}</div>{% endif %}
+        {% if p.description %}<div class="small">{{ p.description }}</div>{% endif %}
+      </div>
+    {% endfor %}
+    {% endif %}
+
+    {% if internships %}
+    <div class="section-title">Internships & Trainings</div>
+    {% for it in internships %}
+      <div class="mb-1 small">{{ it.company }} — {{ it.role }} ({{ it.start_date }}{% if it.end_date %} - {{ it.end_date }}{% endif %})</div>
+    {% endfor %}
+    {% endif %}
+
+    {% if competitions %}
+    <div class="section-title">Competitions</div>
+    {% for c in competitions %}
+      <div class="mb-1 small">{{ c.event }}{% if c.position %} — {{ c.position }}{% endif %} {% if c.date %}({{ c.date }}){% endif %}</div>
+    {% endfor %}
+    {% endif %}
+
+    {% if awards %}
+    <div class="section-title">Awards</div>
+    {% for a in awards %}
+      <div class="mb-1 small">{{ a.name }}{% if a.level %} — {{ a.level }}{% endif %}{% if a.date %} ({{ a.date }}){% endif %}</div>
+    {% endfor %}
+    {% endif %}
+  </div>
+{% endblock %}
+
+

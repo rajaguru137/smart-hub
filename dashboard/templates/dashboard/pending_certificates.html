@@ -1,0 +1,198 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Pending Requests{% endblock %}
+{% block content %}
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h1 class="h4 fw-bold mb-0">Pending Approvals {% if pending_counts.total %}<span class="badge text-bg-primary">{{ pending_counts.total }}</span>{% endif %}</h1>
+    <a class="btn btn-light btn-sm" href="{% url 'dashboard:teacher_dashboard' %}">Back</a>
+  </div>
+  <div class="card card-gradient border-0 shadow-sm">
+    <div class="list-group list-group-flush">
+    {% for cert in pending %}
+      <div class="list-group-item p-3 d-flex align-items-start justify-content-between">
+        <div>
+          <div class="fw-semibold">{{ cert.title }}</div>
+          <div class="text-muted small">{{ cert.student.full_name }} • {{ cert.student.registration_number }}</div>
+          <div class="text-muted small">{{ cert.issuer }} • {{ cert.issue_date }}</div>
+          {% if cert.file %}<a class="small" href="{{ cert.file.url }}" target="_blank">View file</a>{% endif %}
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <form method="post" action="{% url 'dashboard:approve_certificate' cert.pk %}">{% csrf_token %}<button class="btn btn-sm btn-success">Approve</button></form>
+          <form method="post" action="{% url 'dashboard:reject_certificate' cert.pk %}">{% csrf_token %}<input name="reason" placeholder="Reason (optional)" class="form-control form-control-sm" style="max-width:200px" /><button class="btn btn-sm btn-danger">Reject</button></form>
+        </div>
+      </div>
+    {% empty %}
+      <div class="p-3 text-muted">No pending certificates.</div>
+    {% endfor %}
+    </div>
+  </div>
+
+  <div class="row g-3 mt-3">
+    <div class="col-12 col-lg-6">
+      <div class="card card-gradient border-0 shadow-sm">
+        <div class="card-header bg-transparent fw-semibold">Projects</div>
+      {% for p in pending_projects %}
+      <div class="list-group-item d-flex align-items-center justify-content-between">
+        <div>
+          <div class="fw-semibold">{{ p.title }}</div>
+          <div class="text-muted small">{{ p.student.full_name }} • {{ p.student.registration_number }}</div>
+          <div class="text-muted small">{{ p.type|title }} • {{ p.tech_stack }}</div>
+          {% if p.description %}<div class="text-muted small">{{ p.description|truncatechars:100 }}</div>{% endif %}
+          {% if p.artifacts %}
+          <div class="mt-2">
+            <span class="badge text-bg-info small me-2">📁 Document Available</span>
+            <a href="{{ p.artifacts.url }}" target="_blank" class="btn btn-sm btn-primary">
+              <i class="fas fa-file-archive"></i> Download Files
+            </a>
+          </div>
+          {% else %}
+          <div class="mt-2">
+            <span class="badge text-bg-warning text-dark small">⚠️ No Document</span>
+          </div>
+          {% endif %}
+        </div>
+        <div class="d-flex gap-2">
+          <form method="post" action="{% url 'dashboard:approve_project' p.id %}">{% csrf_token %}<button class="btn btn-sm btn-success">Approve</button></form>
+          <form method="post" action="{% url 'dashboard:reject_project' p.id %}">{% csrf_token %}<button class="btn btn-sm btn-danger">Reject</button></form>
+        </div>
+      </div>
+      {% empty %}<div class="p-4 text-gray-600">No projects pending.</div>{% endfor %}
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+      <div class="card card-gradient border-0 shadow-sm">
+        <div class="card-header bg-transparent fw-semibold">Skills</div>
+        <div class="list-group list-group-flush">
+          {% for s in pending_skills %}
+          <div class="list-group-item d-flex align-items-center justify-content-between">
+            <div>
+              <div class="fw-semibold">{{ s.name }} — {{ s.proficiency|title }}</div>
+              <div class="text-muted small">{{ s.student.full_name }} • {{ s.student.registration_number }}</div>
+              {% if s.evidence %}<div class="text-muted small">{{ s.evidence|truncatechars:100 }}</div>{% endif %}
+              {% if s.certificate %}
+              <div class="mt-2">
+                <span class="badge text-bg-success small me-2">📄 Certificate Available</span>
+                <a href="{{ s.certificate.url }}" target="_blank" class="btn btn-sm btn-success">
+                  <i class="fas fa-file-pdf"></i> View Certificate
+                </a>
+              </div>
+              {% else %}
+              <div class="mt-2">
+                <span class="badge text-bg-warning text-dark small">⚠️ No Certificate</span>
+              </div>
+              {% endif %}
+            </div>
+            <div class="d-flex gap-2">
+              <form method="post" action="{% url 'dashboard:approve_skill' s.id %}">{% csrf_token %}<button class="btn btn-sm btn-success">Approve</button></form>
+              <form method="post" action="{% url 'dashboard:reject_skill' s.id %}">{% csrf_token %}<button class="btn btn-sm btn-danger">Reject</button></form>
+            </div>
+          </div>
+          {% empty %}<div class="p-3 text-muted">No skills pending.</div>{% endfor %}
+        </div>
+      </div>
+
+      <div class="card card-gradient border-0 shadow-sm mt-3">
+        <div class="card-header bg-transparent fw-semibold">Internships</div>
+        <div class="list-group list-group-flush">
+      {% for it in pending_internships %}
+      <div class="list-group-item d-flex align-items-center justify-content-between">
+        <div>
+          <div class="fw-semibold">{{ it.company }} — {{ it.role }}</div>
+          <div class="text-muted small">{{ it.student.full_name }} • {{ it.student.registration_number }}</div>
+          <div class="text-muted small">{{ it.start_date }} - {{ it.end_date|default:"Ongoing" }}</div>
+          {% if it.stipend %}<div class="text-muted small">Stipend: ₹{{ it.stipend }}</div>{% endif %}
+          {% if it.certificate %}
+          <div class="mt-2">
+            <span class="badge text-bg-success small me-2">📄 Certificate Available</span>
+            <a href="{{ it.certificate.url }}" target="_blank" class="btn btn-sm btn-success">
+              <i class="fas fa-file-pdf"></i> View Certificate
+            </a>
+          </div>
+          {% else %}
+          <div class="mt-2">
+            <span class="badge text-bg-warning text-dark small">⚠️ No Certificate</span>
+          </div>
+          {% endif %}
+        </div>
+        <div class="d-flex gap-2">
+          <form method="post" action="{% url 'dashboard:approve_internship' it.id %}">{% csrf_token %}<button class="btn btn-sm btn-success">Approve</button></form>
+          <form method="post" action="{% url 'dashboard:reject_internship' it.id %}">{% csrf_token %}<button class="btn btn-sm btn-danger">Reject</button></form>
+        </div>
+      </div>
+      {% empty %}<div class="p-4 text-gray-600">No internships pending.</div>{% endfor %}
+        </div>
+      </div>
+
+    <div class="col-12 col-lg-6 mt-3">
+      <div class="card card-gradient border-0 shadow-sm">
+        <div class="card-header bg-transparent fw-semibold">Competitions</div>
+        <div class="list-group list-group-flush">
+      {% for c in pending_competitions %}
+      <div class="list-group-item d-flex align-items-center justify-content-between">
+        <div>
+          <div class="fw-semibold">{{ c.event }} — {{ c.position }}</div>
+          <div class="text-muted small">{{ c.student.full_name }} • {{ c.student.registration_number }}</div>
+          <div class="text-muted small">Role: {{ c.role }}</div>
+          {% if c.date %}<div class="text-muted small">Date: {{ c.date }}</div>{% endif %}
+          {% if c.prize %}<div class="text-muted small">Prize: {{ c.prize }}</div>{% endif %}
+          {% if c.proof %}
+          <div class="mt-2">
+            <span class="badge text-bg-success small me-2">📄 Proof Available</span>
+            <a href="{{ c.proof.url }}" target="_blank" class="btn btn-sm btn-success">
+              <i class="fas fa-file-pdf"></i> View Proof
+            </a>
+          </div>
+          {% else %}
+          <div class="mt-2">
+            <span class="badge text-bg-warning text-dark small">⚠️ No Proof</span>
+          </div>
+          {% endif %}
+        </div>
+        <div class="d-flex gap-2">
+          <form method="post" action="{% url 'dashboard:approve_competition' c.id %}">{% csrf_token %}<button class="btn btn-sm btn-success">Approve</button></form>
+          <form method="post" action="{% url 'dashboard:reject_competition' c.id %}">{% csrf_token %}<button class="btn btn-sm btn-danger">Reject</button></form>
+        </div>
+      </div>
+      {% empty %}<div class="p-4 text-gray-600">No competitions pending.</div>{% endfor %}
+        </div>
+      </div>
+
+    <div class="col-12 col-lg-6 mt-3">
+      <div class="card card-gradient border-0 shadow-sm">
+        <div class="card-header bg-transparent fw-semibold">Awards</div>
+        <div class="list-group list-group-flush">
+      {% for a in pending_awards %}
+      <div class="list-group-item d-flex align-items-center justify-content-between">
+        <div>
+          <div class="fw-semibold">{{ a.name }} — {{ a.level }}</div>
+          <div class="text-muted small">{{ a.student.full_name }} • {{ a.student.registration_number }}</div>
+          {% if a.issuer %}<div class="text-muted small">Issuer: {{ a.issuer }}</div>{% endif %}
+          {% if a.date %}<div class="text-muted small">Date: {{ a.date }}</div>{% endif %}
+          {% if a.proof %}
+          <div class="mt-2">
+            <span class="badge text-bg-success small me-2">📄 Proof Available</span>
+            <a href="{{ a.proof.url }}" target="_blank" class="btn btn-sm btn-success">
+              <i class="fas fa-file-pdf"></i> View Proof
+            </a>
+          </div>
+          {% else %}
+          <div class="mt-2">
+            <span class="badge text-bg-warning text-dark small">⚠️ No Proof</span>
+          </div>
+          {% endif %}
+        </div>
+        <div class="d-flex gap-2">
+          <form method="post" action="{% url 'dashboard:approve_award' a.id %}">{% csrf_token %}<button class="btn btn-sm btn-success">Approve</button></form>
+          <form method="post" action="{% url 'dashboard:reject_award' a.id %}">{% csrf_token %}<button class="btn btn-sm btn-danger">Reject</button></form>
+        </div>
+      </div>
+      {% empty %}<div class="p-4 text-gray-600">No awards pending.</div>{% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Font Awesome for icons -->
+  <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+{% endblock %}
+

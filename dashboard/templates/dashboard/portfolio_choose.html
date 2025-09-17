@@ -1,0 +1,22 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Choose Portfolio Style{% endblock %}
+{% block content %}
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <div class="h5 fw-semibold mb-0">Generate Portfolio</div>
+  </div>
+  <p class="text-muted">Use your browser's Print → Save as PDF to export.</p>
+
+  <div class="row g-3">
+    <div class="col-12 col-md-6 col-lg-4">
+      <div class="card card-gradient border-0 shadow-sm h-100">
+        <div class="card-body d-flex flex-column">
+          <div class="fw-semibold">Classic</div>
+          <div class="text-muted small mb-3">Clean, academic resume style.</div>
+          <a class="btn btn-primary mt-auto" href="{% url 'dashboard:portfolio_view' 1 %}">Use Style 1</a>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+

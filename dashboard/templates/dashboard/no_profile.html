@@ -1,0 +1,17 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Profile not found{% endblock %}
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+      <div class="card card-gradient border-0 shadow-sm text-center">
+        <div class="card-body p-4">
+          <div class="rounded-3 bg-warning text-white fw-bold d-inline-flex align-items-center justify-content-center mb-3" style="width:48px;height:48px">!</div>
+          <h1 class="h5 fw-semibold mb-2">Student profile not found</h1>
+          <p class="text-muted small mb-3">Ask the administrator to create a StudentProfile for your account. Once created, your dashboard will appear here.</p>
+          <a href="/logout/" class="btn btn-light">Logout</a>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+

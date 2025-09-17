@@ -1,0 +1,20 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Access denied{% endblock %}
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+      <div class="card card-gradient border-0 shadow-sm text-center">
+        <div class="card-body p-4">
+          <div class="rounded-3 bg-danger text-white fw-bold d-inline-flex align-items-center justify-content-center mb-3" style="width:56px;height:56px">403</div>
+          <h1 class="h5 fw-semibold mb-2">You don't have permission</h1>
+          <p class="text-muted small mb-3">This page is restricted. If you are a student, go to your dashboard. Teachers can access the teacher dashboard.</p>
+          <div class="d-flex justify-content-center gap-2">
+            <a href="/" class="btn btn-primary">Student Home</a>
+            <a href="/teacher/dashboard/" class="btn btn-light">Teacher Dashboard</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
